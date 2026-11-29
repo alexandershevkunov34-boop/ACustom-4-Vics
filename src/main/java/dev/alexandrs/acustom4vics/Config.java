@@ -41,10 +41,10 @@ public final class Config {
     }
 
     public static void clamp() {
-        x = clamp(x, -1.5f, 1.5f);
-        y = clamp(y, -1.5f, 1.5f);
-        z = clamp(z, -2.0f, 2.0f);
-        scale = clamp(scale, 0.25f, 2.5f);
+        x = clamp(x, -3.0f, 3.0f);
+        y = clamp(y, -3.0f, 3.0f);
+        z = clamp(z, -4.0f, 4.0f);
+        scale = clamp(scale, 0.10f, 4.0f);
     }
 
     private static float clamp(float value, float min, float max) {
