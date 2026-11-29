@@ -15,10 +15,11 @@ public final class SettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 210;
     private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
-    private static final int TITLE_BAR_HEIGHT = 15;
-    private static final int CLOSE_AREA_SIZE = 18;
-    private static final int ACCENT = 0xFFE0B94F;
-    private static final int ACCENT_LIGHT = 0xFFF0D27A;
+    private static final int TITLE_BAR_HEIGHT = 17;
+    private static final int CLOSE_AREA_WIDTH = 14;
+    private static final int CLOSE_AREA_HEIGHT = 13;
+    private static final int ACCENT = 0xFF000080;
+    private static final int ACCENT_LIGHT = 0xFF244A9A;
 
     private int panelX = -1;
     private int panelY = 8;
@@ -84,10 +85,10 @@ public final class SettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isInsidePanel(mouseX, mouseY)) {
-            int closeLeft = panelX + PANEL_WIDTH - CLOSE_AREA_SIZE;
-            int closeTop = panelY;
-            if (mouseX >= closeLeft && mouseX < panelX + PANEL_WIDTH
-                && mouseY >= closeTop && mouseY < panelY + TITLE_BAR_HEIGHT) {
+            int closeLeft = panelX + PANEL_WIDTH - CLOSE_AREA_WIDTH - 2;
+            int closeTop = panelY + (TITLE_BAR_HEIGHT - CLOSE_AREA_HEIGHT) / 2;
+            if (mouseX >= closeLeft && mouseX < closeLeft + CLOSE_AREA_WIDTH
+                && mouseY >= closeTop && mouseY < closeTop + CLOSE_AREA_HEIGHT) {
                 close();
                 return true;
             }
@@ -135,51 +136,49 @@ public final class SettingsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int x = panelX, y = panelY;
-        context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xC9101118);
-        context.fill(x, y, x + PANEL_WIDTH, y + 1, 0xA8C5AA68);
-        context.fill(x, y + PANEL_HEIGHT - 1, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
-        context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
-        context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
+        // Windows 98-style frame and translucent light-gray client area.
+        context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xC8C0C0C0);
+        context.fill(x, y, x + PANEL_WIDTH, y + 1, 0xB0404040);
+        context.fill(x, y + PANEL_HEIGHT - 1, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xB0404040);
+        context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xB0404040);
+        context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xB0404040);
 
-        // Subtle warm-yellow header gradient: strongest on the left and
-        // smoothly fading to transparent toward the close-button side.
+        // Classic light-blue title bar with a dark navy gradient fading to the right.
+        context.fill(x + 1, y + 1, x + PANEL_WIDTH - 1, y + TITLE_BAR_HEIGHT, 0xD078A8D8);
         int gradientLeft = x + 1;
-        int gradientRight = x + PANEL_WIDTH - 1;
-        int gradientWidth = gradientRight - gradientLeft;
+        int gradientWidth = PANEL_WIDTH - 2;
         int gradientSteps = 48;
         for (int i = 0; i < gradientSteps; i++) {
             float fade = 1.0f - (float) i / (gradientSteps - 1);
-            int alpha = Math.round(0x52 * fade);
-            int color = (alpha << 24) | 0x00E0B94F;
+            int alpha = Math.round(0x78 * fade);
+            int color = (alpha << 24) | 0x00001870;
             int left = gradientLeft + gradientWidth * i / gradientSteps;
             int right = gradientLeft + gradientWidth * (i + 1) / gradientSteps;
             context.fill(left, y + 1, right, y + TITLE_BAR_HEIGHT, color);
         }
 
-        // Compact title bar. The close area is separated only by divider lines,
-        // forming a clean square that matches the header height.
-        int closeAreaX = x + PANEL_WIDTH - CLOSE_AREA_SIZE;
-        boolean closeHovered = mouseX >= closeAreaX && mouseX < x + PANEL_WIDTH
-            && mouseY >= y && mouseY < y + TITLE_BAR_HEIGHT;
+        int closeAreaX = x + PANEL_WIDTH - CLOSE_AREA_WIDTH - 2;
+        int closeAreaY = y + (TITLE_BAR_HEIGHT - CLOSE_AREA_HEIGHT) / 2;
+        boolean closeHovered = mouseX >= closeAreaX && mouseX < closeAreaX + CLOSE_AREA_WIDTH
+            && mouseY >= closeAreaY && mouseY < closeAreaY + CLOSE_AREA_HEIGHT;
 
-        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 5, 0xFFE9E5D8);
+        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 5, 0xFFFFFFFF);
 
-        // One horizontal divider under the title bar and one vertical divider
-        // defining the close-button square. No separate boxed button border.
-        context.fill(x + 1, y + TITLE_BAR_HEIGHT, x + PANEL_WIDTH - 1,
-            y + TITLE_BAR_HEIGHT + 1, 0xA8C5AA68);
-        context.fill(closeAreaX, y + 1, closeAreaX + 1,
-            y + TITLE_BAR_HEIGHT, 0xA8C5AA68);
-
-        // Only the hover state adds a subtle translucent red tint to the square.
-        if (closeHovered) {
-            context.fill(closeAreaX + 1, y + 1, x + PANEL_WIDTH - 1,
-                y + TITLE_BAR_HEIGHT, 0x70C94E4E);
-        }
-        int closeColor = closeHovered ? 0xFFFFEDED : 0xFFE7B4A8;
+        // Small raised Windows 98 close button, centered and slightly shorter than the title bar.
+        int closeFill = closeHovered ? 0xD0A8B8D0 : 0xD0C0C0C0;
+        context.fill(closeAreaX, closeAreaY, closeAreaX + CLOSE_AREA_WIDTH,
+            closeAreaY + CLOSE_AREA_HEIGHT, closeFill);
+        context.fill(closeAreaX, closeAreaY, closeAreaX + CLOSE_AREA_WIDTH - 1,
+            closeAreaY + 1, 0xE0FFFFFF);
+        context.fill(closeAreaX, closeAreaY, closeAreaX + 1,
+            closeAreaY + CLOSE_AREA_HEIGHT - 1, 0xE0FFFFFF);
+        context.fill(closeAreaX + 1, closeAreaY + CLOSE_AREA_HEIGHT - 1,
+            closeAreaX + CLOSE_AREA_WIDTH, closeAreaY + CLOSE_AREA_HEIGHT, 0xD0505050);
+        context.fill(closeAreaX + CLOSE_AREA_WIDTH - 1, closeAreaY + 1,
+            closeAreaX + CLOSE_AREA_WIDTH, closeAreaY + CLOSE_AREA_HEIGHT, 0xD0505050);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
-            closeAreaX + CLOSE_AREA_SIZE / 2, y + 5, closeColor);
-
+            closeAreaX + CLOSE_AREA_WIDTH / 2, closeAreaY + 2,
+            closeHovered ? 0xFF000080 : 0xFF202020);
         int labelY = y + 24;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
         drawSliderLabel(context, "Y position", Config.y, x, labelY + 25);
@@ -191,10 +190,10 @@ public final class SettingsScreen extends Screen {
 
     private void drawSliderLabel(DrawContext context, String label, float value, int panelX, int labelY) {
         var renderer = MinecraftClient.getInstance().textRenderer;
-        context.drawText(renderer, Text.literal(label), panelX + PADDING, labelY, 0xFFE3E0D7, false);
+        context.drawText(renderer, Text.literal(label), panelX + PADDING, labelY, 0xFF202020, false);
         String formatted = String.format(Locale.ROOT, "%.2f", value);
         context.drawText(renderer, Text.literal(formatted),
-            panelX + PANEL_WIDTH - PADDING - renderer.getWidth(formatted), labelY, ACCENT_LIGHT, false);
+            panelX + PANEL_WIDTH - PADDING - renderer.getWidth(formatted), labelY, 0xFF000080, false);
     }
 
     @Override
@@ -218,30 +217,17 @@ public final class SettingsScreen extends Screen {
         @Override
         protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int left = getX(), top = getY(), right = left + width, bottom = top + height;
-            // Translucent vanilla-style button surface with a soft vertical
-            // highlight-to-shadow gradient, so the game world remains visible.
-            int[] shades = isHovered()
-                ? new int[] { 0xA07F91A5, 0x9874879B, 0x906B7F93, 0x8862778B,
-                              0x80596F83, 0x78536579, 0x704B5D71, 0x68445468 }
-                : new int[] { 0x806B7F94, 0x7C65798D, 0x78607488, 0x745B7084,
-                              0x70566B7F, 0x6C51667A, 0x684C6175, 0x64475C70 };
-            for (int i = 0; i < shades.length; i++) {
-                int bandTop = top + height * i / shades.length;
-                int bandBottom = top + height * (i + 1) / shades.length;
-                context.fill(left + 1, bandTop, right - 1, bandBottom, shades[i]);
-            }
-
-            // Fine inner gloss gives the surface the familiar Minecraft menu-button feel.
-            context.fill(left + 1, top + 1, right - 1, top + 2, 0x30FFFFFF);
+            // Translucent classic Windows 98 gray button with raised bevel.
+            int face = isHovered() ? 0xB8D0D0D0 : 0xA8C0C0C0;
+            context.fill(left + 1, top + 1, right - 1, bottom - 1, face);
+            context.fill(left + 1, top + 1, right - 1, top + 2, 0x38FFFFFF);
             context.fill(left + 1, bottom - 2, right - 1, bottom - 1, 0x30000000);
-
-            // Matching thin accent outline on all four sides.
-            int border = isHovered() ? 0xB5E0C878 : 0x80C9B96F;
-            context.fill(left, top, right, top + 1, border);
-            context.fill(left, bottom - 1, right, bottom, border);
-            context.fill(left, top, left + 1, bottom, border);
-            context.fill(right - 1, top, right, bottom, border);
-            int color = isHovered() ? 0xFFFFF3D5 : 0xFFE8E8E4;
+            // Raised top/left highlights and dark bottom/right bevel.
+            context.fill(left, top, right, top + 1, 0xD0FFFFFF);
+            context.fill(left, top, left + 1, bottom, 0xD0FFFFFF);
+            context.fill(left + 1, bottom - 1, right, bottom, 0xD0505050);
+            context.fill(right - 1, top + 1, right, bottom, 0xD0505050);
+            int color = isHovered() ? 0xFF000080 : 0xFF202020;
             context.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, getMessage(),
                 left + width / 2, top + (height - 8) / 2, color);
         }
@@ -277,12 +263,17 @@ public final class SettingsScreen extends Screen {
             int trackY = getY() + getHeight() / 2 - 1;
             int left = getX() + 1, right = getX() + getWidth() - 1;
             int filled = (int) ((right - left) * value);
-            context.fill(left, trackY, right, trackY + 2, 0xFF34353A);
-            context.fill(left, trackY, left + filled, trackY + 2, 0xFFE0B94F);
-            int knobX = left + filled - 2;
-            context.fill(knobX, trackY - 4, knobX + 5, trackY + 6,
-                isHovered() ? 0xFFFFE08A : ACCENT_LIGHT);
-            context.fill(knobX + 1, trackY - 3, knobX + 4, trackY + 5, ACCENT);
+            context.fill(left, trackY, right, trackY + 2, 0xFF808080);
+            context.fill(left, trackY, left + filled, trackY + 2, ACCENT);
+            int knobX = left + filled - 3;
+            context.fill(knobX, trackY - 4, knobX + 7, trackY + 7, 0xFFC0C0C0);
+            context.fill(knobX, trackY - 4, knobX + 6, trackY - 3, 0xFFFFFFFF);
+            context.fill(knobX, trackY - 4, knobX + 1, trackY + 6, 0xFFFFFFFF);
+            context.fill(knobX + 1, trackY + 5, knobX + 7, trackY + 6, 0xFF404040);
+            context.fill(knobX + 6, trackY - 3, knobX + 7, trackY + 6, 0xFF404040);
+            if (isHovered()) {
+                context.fill(knobX + 2, trackY - 2, knobX + 5, trackY + 4, 0xFF8FA9D8);
+            }
         }
 
         private float actualValue() { return min + (float) value * (max - min); }
