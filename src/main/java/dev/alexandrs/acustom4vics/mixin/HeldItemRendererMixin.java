@@ -18,10 +18,13 @@ public abstract class HeldItemRendererMixin {
     private void acustom4vics$beforeRender(AbstractClientPlayerEntity player, float tickProgress,
         float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
         MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
+
         if (GunCompat.isPointBlankGun(item)) {
             matrices.push();
             matrices.translate(Config.x, Config.y, Config.z);
-            matrices.scale(Config.scale, Config.scale, Config.scale);
+
+            float itemScale = Config.scale * Config.weaponFovScale();
+            matrices.scale(itemScale, itemScale, itemScale);
         }
     }
 
@@ -29,6 +32,9 @@ public abstract class HeldItemRendererMixin {
     private void acustom4vics$afterRender(AbstractClientPlayerEntity player, float tickProgress,
         float pitch, Hand hand, float swingProgress, ItemStack item, float equipProgress,
         MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, CallbackInfo ci) {
-        if (GunCompat.isPointBlankGun(item)) matrices.pop();
+
+        if (GunCompat.isPointBlankGun(item)) {
+            matrices.pop();
+        }
     }
 }
