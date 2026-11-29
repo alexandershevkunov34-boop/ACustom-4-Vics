@@ -12,9 +12,9 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 public final class SettingsScreen extends Screen {
-    private static final int PANEL_WIDTH = 210;
-    private static final int PANEL_HEIGHT = 154;
-    private static final int PADDING = 8;
+    private static final int PANEL_WIDTH = 204;
+    private static final int PANEL_HEIGHT = 150;
+    private static final int PADDING = 7;
     private static final int TITLE_BAR_HEIGHT = 17;
     private static final int CLOSE_AREA_WIDTH = 14;
     private static final int CLOSE_AREA_HEIGHT = 13;
@@ -44,22 +44,22 @@ public final class SettingsScreen extends Screen {
         int sliderWidth = PANEL_WIDTH - PADDING * 2;
 
         sliders = new ConfigSlider[] {
-            new ConfigSlider(sliderX, panelY + 35, sliderWidth, 8, Config.x, -3f, 3f, v -> Config.x = v),
-            new ConfigSlider(sliderX, panelY + 60, sliderWidth, 8, Config.y, -3f, 3f, v -> Config.y = v),
-            new ConfigSlider(sliderX, panelY + 85, sliderWidth, 8, Config.z, -4f, 4f, v -> Config.z = v),
-            new ConfigSlider(sliderX, panelY + 110, sliderWidth, 8, Config.scale, 0.1f, 4f, v -> Config.scale = v)
+            new ConfigSlider(sliderX, panelY + 34, sliderWidth, 7, Config.x, -3f, 3f, v -> Config.x = v),
+            new ConfigSlider(sliderX, panelY + 58, sliderWidth, 7, Config.y, -3f, 3f, v -> Config.y = v),
+            new ConfigSlider(sliderX, panelY + 82, sliderWidth, 7, Config.z, -4f, 4f, v -> Config.z = v),
+            new ConfigSlider(sliderX, panelY + 106, sliderWidth, 7, Config.scale, 0.1f, 4f, v -> Config.scale = v)
         };
         for (ConfigSlider slider : sliders) addDrawableChild(slider);
 
-        int buttonWidth = (sliderWidth - 8) / 2;
-        resetButton = new SoftButton(sliderX, panelY + 132, buttonWidth, 16, "Reset", () -> {
+        int buttonWidth = (sliderWidth - 6) / 2;
+        resetButton = new SoftButton(sliderX, panelY + 129, buttonWidth, 15, "Reset", () -> {
             Config.x = 0f;
             Config.y = 0f;
             Config.z = 0f;
             Config.scale = 1f;
             clearAndInit();
         });
-        closeButton = new SoftButton(sliderX + buttonWidth + 8, panelY + 132,
+        closeButton = new SoftButton(sliderX + buttonWidth + 6, panelY + 132,
             buttonWidth, 16, "Close", this::close);
         addDrawableChild(resetButton);
         addDrawableChild(closeButton);
@@ -75,11 +75,11 @@ public final class SettingsScreen extends Screen {
         int sliderX = panelX + PADDING;
         int sliderWidth = PANEL_WIDTH - PADDING * 2;
         for (int i = 0; i < sliders.length; i++) {
-            sliders[i].setPosition(sliderX, panelY + 35 + i * 25);
+            sliders[i].setPosition(sliderX, panelY + 34 + i * 24);
         }
         int buttonWidth = (sliderWidth - 8) / 2;
-        resetButton.setPosition(sliderX, panelY + 132);
-        closeButton.setPosition(sliderX + buttonWidth + 8, panelY + 132);
+        resetButton.setPosition(sliderX, panelY + 129);
+        closeButton.setPosition(sliderX + buttonWidth + 6, panelY + 129);
     }
 
     @Override
@@ -179,11 +179,11 @@ public final class SettingsScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
             closeAreaX + CLOSE_AREA_WIDTH / 2, closeAreaY + 2,
             closeHovered ? 0xFF000080 : 0xFF202020);
-        int labelY = y + 24;
+        int labelY = y + 23;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
-        drawSliderLabel(context, "Y position", Config.y, x, labelY + 25);
-        drawSliderLabel(context, "Z position", Config.z, x, labelY + 50);
-        drawSliderLabel(context, "Weapon scale", Config.scale, x, labelY + 75);
+        drawSliderLabel(context, "Y position", Config.y, x, labelY + 24);
+        drawSliderLabel(context, "Z position", Config.z, x, labelY + 48);
+        drawSliderLabel(context, "Weapon scale", Config.scale, x, labelY + 72);
 
         super.render(context, mouseX, mouseY, delta);
     }
@@ -220,8 +220,6 @@ public final class SettingsScreen extends Screen {
             // Translucent classic Windows 98 gray button with raised bevel.
             int face = isHovered() ? 0xB8D0D0D0 : 0xA8C0C0C0;
             context.fill(left + 1, top + 1, right - 1, bottom - 1, face);
-            context.fill(left + 1, top + 1, right - 1, top + 2, 0x38FFFFFF);
-            context.fill(left + 1, bottom - 2, right - 1, bottom - 1, 0x30000000);
             // Raised top/left highlights and dark bottom/right bevel.
             context.fill(left, top, right, top + 1, 0xD0FFFFFF);
             context.fill(left, top, left + 1, bottom, 0xD0FFFFFF);
