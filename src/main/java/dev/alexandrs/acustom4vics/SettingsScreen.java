@@ -163,7 +163,7 @@ public final class SettingsScreen extends Screen {
         }
         int closeColor = closeHovered ? 0xFFFFEDED : 0xFFE7B4A8;
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
-            closeAreaX + CLOSE_AREA_SIZE / 2, y + (TITLE_BAR_HEIGHT - 8) / 2, closeColor);
+            closeAreaX + CLOSE_AREA_SIZE / 2, y + 5, closeColor);
 
         int labelY = y + 24;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
