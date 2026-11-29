@@ -185,6 +185,8 @@ public final class SettingsScreen extends Screen {
         drawSliderLabel(context, "Y position", Config.y, x, labelY + 25);
         drawSliderLabel(context, "Z position", Config.z, x, labelY + 50);
         drawSliderLabel(context, "Weapon scale", Config.scale, x, labelY + 75);
+        String mistStatus = "M: ambient mist " + (Config.ambientMist ? "ON" : "OFF");
+        context.drawText(textRenderer, Text.literal(mistStatus), x + PADDING, y + 122, 0xFFBEB7A5, false);
 
         super.render(context, mouseX, mouseY, delta);
     }
