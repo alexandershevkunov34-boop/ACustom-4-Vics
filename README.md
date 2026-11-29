@@ -2,12 +2,13 @@
 
 Client-side Fabric add-on for Vic's Point Blank on Minecraft 1.21.1.
 
-## Version 1.0.7
+## Version 1.0.8
 
-- Fixes slider synchronization: values update the configuration while dragging.
-- Saves settings when using **Save & close** or closing the screen with Escape.
+- Fixes a world-load crash caused by loading a helper class from the reserved Mixin package.
+- Moves Point Blank gun detection into a regular compatibility package, outside the Mixin package.
+- Keeps slider synchronization and configuration saving.
 - Weapon FOV is applied only to the held item's first-person render matrix.
-- The world camera FOV is no longer modified.
+- The world camera FOV is not modified.
 - Keeps X/Y/Z position and weapon scale controls.
 - Press **O** to open the settings screen.
 
