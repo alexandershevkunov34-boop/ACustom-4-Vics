@@ -141,6 +141,21 @@ public final class SettingsScreen extends Screen {
         context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
 
+        // Subtle warm-yellow header gradient: strongest on the left and
+        // smoothly fading to transparent toward the close-button side.
+        int gradientLeft = x + 1;
+        int gradientRight = x + PANEL_WIDTH - 1;
+        int gradientWidth = gradientRight - gradientLeft;
+        int gradientSteps = 48;
+        for (int i = 0; i < gradientSteps; i++) {
+            float fade = 1.0f - (float) i / (gradientSteps - 1);
+            int alpha = Math.round(0x52 * fade);
+            int color = (alpha << 24) | 0x00E0B94F;
+            int left = gradientLeft + gradientWidth * i / gradientSteps;
+            int right = gradientLeft + gradientWidth * (i + 1) / gradientSteps;
+            context.fill(left, y + 1, right, y + TITLE_BAR_HEIGHT, color);
+        }
+
         // Compact title bar. The close area is separated only by divider lines,
         // forming a clean square that matches the header height.
         int closeAreaX = x + PANEL_WIDTH - CLOSE_AREA_SIZE;
