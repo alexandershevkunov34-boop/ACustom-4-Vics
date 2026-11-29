@@ -1,6 +1,7 @@
 package dev.alexandrs.acustom4vics.mixin;
 
 import dev.alexandrs.acustom4vics.Config;
+import dev.alexandrs.acustom4vics.compat.GunCompat;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
