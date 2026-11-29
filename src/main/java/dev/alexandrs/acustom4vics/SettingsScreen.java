@@ -24,10 +24,8 @@ public final class SettingsScreen extends Screen {
 
         int width = 220;
         int x = this.width / 2 - width / 2;
-        int y = this.height / 2 - 78;
+        int y = this.height / 2 - 64;
 
-        addSlider("Weapon FOV", Config.fov, 30.0f, 120.0f, x, y, value -> Config.fov = value);
-        y += 27;
         addSlider("X position", Config.x, -1.5f, 1.5f, x, y, value -> Config.x = value);
         y += 27;
         addSlider("Y position", Config.y, -1.5f, 1.5f, x, y, value -> Config.y = value);
@@ -42,7 +40,6 @@ public final class SettingsScreen extends Screen {
             Config.y = 0.0f;
             Config.z = 0.0f;
             Config.scale = 1.0f;
-            Config.fov = 90.0f;
             clearAndInit();
         }).dimensions(x, y, 105, 20).build());
 
@@ -63,7 +60,7 @@ public final class SettingsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 105, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 90, 0xFFFFFF);
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -92,7 +89,6 @@ public final class SettingsScreen extends Screen {
             this.max = max;
             this.setter = setter;
 
-            // The superclass constructor can call updateMessage() before these fields exist.
             updateMessage();
             applyValue();
         }
@@ -109,20 +105,17 @@ public final class SettingsScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            // Avoid accessing subclass fields during SliderWidget's constructor.
             if (label == null || setter == null) {
                 return;
             }
 
             setMessage(Text.literal(label + ": "
                 + String.format(Locale.ROOT, "%.2f", actualValue())));
-            // SliderWidget calls updateMessage as its value changes while dragging.
             syncConfig();
         }
 
         @Override
         protected void applyValue() {
-            // SliderWidget calls this after a value change; keep config in sync as well.
             syncConfig();
         }
     }
