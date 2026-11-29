@@ -109,6 +109,9 @@ public final class SettingsScreen extends Screen {
 
         @Override
         protected void updateMessage() {
+            if (label == null || setter == null) {
+                return;
+            }
             setMessage(Text.literal(label + ": "
                 + String.format(Locale.ROOT, "%.2f", actualValue())));
             syncConfig();
@@ -116,7 +119,9 @@ public final class SettingsScreen extends Screen {
 
         @Override
         protected void applyValue() {
-            syncConfig();
+            if (setter != null) {
+                syncConfig();
+            }
         }
     }
 }
