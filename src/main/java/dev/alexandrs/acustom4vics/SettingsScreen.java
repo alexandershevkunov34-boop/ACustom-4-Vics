@@ -11,11 +11,15 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 public final class SettingsScreen extends Screen {
-    private static final int PANEL_WIDTH = 340;
-    private static final int PANEL_HEIGHT = 204;
-    private static final int PADDING = 12;
+    // Fixed Minecraft GUI-coordinate dimensions: independent of window resolution.
+    private static final int PANEL_WIDTH = 210;
+    private static final int PANEL_HEIGHT = 150;
+    private static final int PADDING = 8;
     private static final int ACCENT = 0xFFC5AA68;
     private static final int ACCENT_LIGHT = 0xFFD8C58F;
+
+    private int panelX;
+    private int panelY = 8;
 
     public SettingsScreen() {
         super(Text.literal("ACustom 4 Vic's"));
@@ -23,55 +27,58 @@ public final class SettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = this.width - PANEL_WIDTH - 12;
-        int y = 12;
-        int sliderX = x + PADDING;
+        panelX = Math.max(4, this.width - PANEL_WIDTH - 8);
+        int sliderX = panelX + PADDING;
         int sliderWidth = PANEL_WIDTH - PADDING * 2;
+        int rowY = panelY + 31;
 
-        addSlider(Config.x, -3.0f, 3.0f, sliderX, y + 39, sliderWidth, value -> Config.x = value);
-        addSlider(Config.y, -3.0f, 3.0f, sliderX, y + 75, sliderWidth, value -> Config.y = value);
-        addSlider(Config.z, -4.0f, 4.0f, sliderX, y + 111, sliderWidth, value -> Config.z = value);
-        addSlider(Config.scale, 0.10f, 4.0f, sliderX, y + 147, sliderWidth, value -> Config.scale = value);
+        addSlider(Config.x, -3.0f, 3.0f, sliderX, rowY + 9, sliderWidth, value -> Config.x = value);
+        addSlider(Config.y, -3.0f, 3.0f, sliderX, rowY + 36, sliderWidth, value -> Config.y = value);
+        addSlider(Config.z, -4.0f, 4.0f, sliderX, rowY + 63, sliderWidth, value -> Config.z = value);
+        addSlider(Config.scale, 0.10f, 4.0f, sliderX, rowY + 90, sliderWidth, value -> Config.scale = value);
 
+        int buttonY = panelY + 128;
+        int buttonWidth = (sliderWidth - 8) / 2;
         addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), button -> {
             Config.x = 0.0f;
             Config.y = 0.0f;
             Config.z = 0.0f;
             Config.scale = 1.0f;
             clearAndInit();
-        }).dimensions(sliderX, y + 176, 152, 18).build());
+        }).dimensions(sliderX, buttonY, buttonWidth, 16).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
-            .dimensions(sliderX + 160, y + 176, 152, 18).build());
+            .dimensions(sliderX + buttonWidth + 8, buttonY, buttonWidth, 16).build());
     }
 
     private void addSlider(float value, float min, float max, int x, int y, int width,
                            Consumer<Float> setter) {
-        addDrawableChild(new ConfigSlider(x, y, width, 12, value, min, max, setter));
+        addDrawableChild(new ConfigSlider(x, y, width, 10, value, min, max, setter));
     }
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Keep the game world clear: no background blur.
+        // Intentionally no blur or dim overlay.
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int x = this.width - PANEL_WIDTH - 12;
-        int y = 12;
+        int x = panelX;
+        int y = panelY;
 
-        // Dark translucent panel with a restrained, one-pixel warm-gold outline.
         context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xC9101118);
+        // Fine, subdued one-pixel outline.
         context.fill(x, y, x + PANEL_WIDTH, y + 1, 0xA8C5AA68);
         context.fill(x, y + PANEL_HEIGHT - 1, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
 
-        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 10, 0xFFE9E5D8);
-        drawSliderLabel(context, "X position", Config.x, x, y + 27);
-        drawSliderLabel(context, "Y position", Config.y, x, y + 63);
-        drawSliderLabel(context, "Z position", Config.z, x, y + 99);
-        drawSliderLabel(context, "Weapon scale", Config.scale, x, y + 135);
+        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 7, 0xFFE9E5D8);
+        int labelY = y + 22;
+        drawSliderLabel(context, "X position", Config.x, x, labelY);
+        drawSliderLabel(context, "Y position", Config.y, x, labelY + 27);
+        drawSliderLabel(context, "Z position", Config.z, x, labelY + 54);
+        drawSliderLabel(context, "Weapon scale", Config.scale, x, labelY + 81);
 
         super.render(context, mouseX, mouseY, delta);
     }
@@ -116,19 +123,19 @@ public final class SettingsScreen extends Screen {
 
         @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-            int trackY = getY() + getHeight() / 2 - 2;
+            int trackY = getY() + getHeight() / 2 - 1;
             int trackLeft = getX() + 1;
             int trackRight = getX() + getWidth() - 1;
             int trackWidth = Math.max(1, trackRight - trackLeft);
             int filledWidth = (int) (trackWidth * this.value);
 
-            context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF34353A);
-            context.fill(trackLeft, trackY, trackLeft + filledWidth, trackY + 4, 0xFF9F8957);
+            context.fill(trackLeft, trackY, trackRight, trackY + 2, 0xFF34353A);
+            context.fill(trackLeft, trackY, trackLeft + filledWidth, trackY + 2, 0xFF9F8957);
 
-            int knobX = trackLeft + filledWidth - 3;
+            int knobX = trackLeft + filledWidth - 2;
             int knobColor = isHovered() ? 0xFFE4D1A0 : ACCENT_LIGHT;
-            context.fill(knobX, trackY - 4, knobX + 6, trackY + 8, knobColor);
-            context.fill(knobX + 1, trackY - 3, knobX + 5, trackY + 7, ACCENT);
+            context.fill(knobX, trackY - 4, knobX + 5, trackY + 6, knobColor);
+            context.fill(knobX + 1, trackY - 3, knobX + 4, trackY + 5, ACCENT);
         }
 
         private float actualValue() {
@@ -142,16 +149,12 @@ public final class SettingsScreen extends Screen {
         @Override
         protected void updateMessage() {
             setMessage(Text.empty());
-            if (setter != null) {
-                syncConfig();
-            }
+            if (setter != null) syncConfig();
         }
 
         @Override
         protected void applyValue() {
-            if (setter != null) {
-                syncConfig();
-            }
+            if (setter != null) syncConfig();
         }
     }
 }
