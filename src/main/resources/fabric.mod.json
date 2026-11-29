@@ -3,7 +3,7 @@
   "id": "acustom4vics",
   "version": "${version}",
   "name": "ACustom 4 Vic's",
-  "description": "Client-side FOV and first-person weapon positioning controls for Vic's Point Blank.",
+  "description": "Client-side first-person weapon FOV, position and scale controls for Vic's Point Blank. Weapon FOV does not change the world camera.",
   "authors": ["alexandrs"],
   "environment": "client",
   "entrypoints": { "client": ["dev.alexandrs.acustom4vics.ACustom4VicsClient"] },
