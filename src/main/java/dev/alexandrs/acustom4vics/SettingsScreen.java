@@ -5,16 +5,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
 
 import java.util.Locale;
 import java.util.function.Consumer;
 
 public final class SettingsScreen extends Screen {
-    // Fixed Minecraft GUI-coordinate dimensions: independent of window resolution.
     private static final int PANEL_WIDTH = 210;
     private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
@@ -135,7 +132,7 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
+        protected void onClick(double mouseX, double mouseY) {
             action.run();
         }
 
