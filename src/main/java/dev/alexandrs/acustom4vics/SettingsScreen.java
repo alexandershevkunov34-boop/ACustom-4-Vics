@@ -48,7 +48,13 @@ public final class SettingsScreen extends Screen {
 
     private void addSlider(String label, float value, float min, float max,
                            int x, int y, int width, Consumer<Float> setter) {
-        addDrawableChild(new ConfigSlider(x, y, width, 20, label, value, min, max, setter));
+        addDrawableChild(new ConfigSlider(x, y, width, 18, label, value, min, max, setter));
+    }
+
+    // Prevent Minecraft's default background blur from affecting the world or this panel.
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Intentionally do not draw a blurred background.
     }
 
     @Override
