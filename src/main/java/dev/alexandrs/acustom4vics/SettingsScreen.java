@@ -10,9 +10,9 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 public final class SettingsScreen extends Screen {
-    private static final int PANEL_WIDTH = 270;
-    private static final int PANEL_HEIGHT = 164;
-    private static final int PADDING = 10;
+    private static final int PANEL_WIDTH = 250;
+    private static final int PANEL_HEIGHT = 156;
+    private static final int PADDING = 8;
 
     public SettingsScreen() {
         super(Text.literal("ACustom 4 Vic's"));
@@ -28,11 +28,11 @@ public final class SettingsScreen extends Screen {
         addSlider("X position", Config.x, -3.0f, 3.0f,
             sliderX, y + 27, sliderWidth, value -> Config.x = value);
         addSlider("Y position", Config.y, -3.0f, 3.0f,
-            sliderX, y + 52, sliderWidth, value -> Config.y = value);
+            sliderX, y + 50, sliderWidth, value -> Config.y = value);
         addSlider("Z position", Config.z, -4.0f, 4.0f,
-            sliderX, y + 77, sliderWidth, value -> Config.z = value);
+            sliderX, y + 73, sliderWidth, value -> Config.z = value);
         addSlider("Weapon scale", Config.scale, 0.10f, 4.0f,
-            sliderX, y + 102, sliderWidth, value -> Config.scale = value);
+            sliderX, y + 96, sliderWidth, value -> Config.scale = value);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), button -> {
             Config.x = 0.0f;
@@ -40,10 +40,10 @@ public final class SettingsScreen extends Screen {
             Config.z = 0.0f;
             Config.scale = 1.0f;
             clearAndInit();
-        }).dimensions(sliderX, y + 132, 118, 20).build());
+        }).dimensions(sliderX, y + 125, 108, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
-            .dimensions(sliderX + 122, y + 132, 118, 20).build());
+            .dimensions(sliderX + 112, y + 125, 108, 18).build());
     }
 
     private void addSlider(String label, float value, float min, float max,
