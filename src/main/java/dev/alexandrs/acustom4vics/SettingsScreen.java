@@ -15,7 +15,7 @@ public final class SettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 210;
     private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
-    private static final int TITLE_BAR_HEIGHT = 18;
+    private static final int TITLE_BAR_HEIGHT = 15;
     private static final int CLOSE_AREA_SIZE = 18;
     private static final int ACCENT = 0xFFE0B94F;
     private static final int ACCENT_LIGHT = 0xFFF0D27A;
@@ -163,7 +163,7 @@ public final class SettingsScreen extends Screen {
         }
         int closeColor = closeHovered ? 0xFFFFEDED : 0xFFE7B4A8;
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
-            closeAreaX + CLOSE_AREA_SIZE / 2, y + 5, closeColor);
+            closeAreaX + CLOSE_AREA_SIZE / 2, y + (TITLE_BAR_HEIGHT - 8) / 2, closeColor);
 
         int labelY = y + 24;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
