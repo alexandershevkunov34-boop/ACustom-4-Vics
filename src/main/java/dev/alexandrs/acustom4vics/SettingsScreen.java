@@ -59,8 +59,8 @@ public final class SettingsScreen extends Screen {
             Config.scale = 1f;
             clearAndInit();
         });
-        closeButton = new SoftButton(sliderX + buttonWidth + 6, panelY + 132,
-            buttonWidth, 16, "Close", this::close);
+        closeButton = new SoftButton(sliderX + buttonWidth + 6, panelY + 129,
+            buttonWidth, 15, "Close", this::close);
         addDrawableChild(resetButton);
         addDrawableChild(closeButton);
     }
@@ -77,7 +77,7 @@ public final class SettingsScreen extends Screen {
         for (int i = 0; i < sliders.length; i++) {
             sliders[i].setPosition(sliderX, panelY + 34 + i * 24);
         }
-        int buttonWidth = (sliderWidth - 8) / 2;
+        int buttonWidth = (sliderWidth - 6) / 2;
         resetButton.setPosition(sliderX, panelY + 129);
         closeButton.setPosition(sliderX + buttonWidth + 6, panelY + 129);
     }
