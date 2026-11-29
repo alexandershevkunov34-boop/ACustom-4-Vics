@@ -108,7 +108,7 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int trackY = getY() + getHeight() / 2 - 2;
             int trackLeft = getX() + 2;
             int trackRight = getX() + getWidth() - 2;
