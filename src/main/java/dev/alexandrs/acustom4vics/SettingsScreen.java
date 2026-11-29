@@ -218,13 +218,29 @@ public final class SettingsScreen extends Screen {
         @Override
         protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int left = getX(), top = getY(), right = left + width, bottom = top + height;
-            int fill = isHovered() ? 0x987D91A5 : 0x76586B80;
+            // Translucent vanilla-style button surface with a soft vertical
+            // highlight-to-shadow gradient, so the game world remains visible.
+            int[] shades = isHovered()
+                ? new int[] { 0xA07F91A5, 0x9874879B, 0x906B7F93, 0x8862778B,
+                              0x80596F83, 0x78536579, 0x704B5D71, 0x68445468 }
+                : new int[] { 0x806B7F94, 0x7C65798D, 0x78607488, 0x745B7084,
+                              0x70566B7F, 0x6C51667A, 0x684C6175, 0x64475C70 };
+            for (int i = 0; i < shades.length; i++) {
+                int bandTop = top + height * i / shades.length;
+                int bandBottom = top + height * (i + 1) / shades.length;
+                context.fill(left + 1, bandTop, right - 1, bandBottom, shades[i]);
+            }
+
+            // Fine inner gloss gives the surface the familiar Minecraft menu-button feel.
+            context.fill(left + 1, top + 1, right - 1, top + 2, 0x30FFFFFF);
+            context.fill(left + 1, bottom - 2, right - 1, bottom - 1, 0x30000000);
+
+            // Matching thin accent outline on all four sides.
             int border = isHovered() ? 0xB5E0C878 : 0x80C9B96F;
-            context.fill(left, top, right, bottom, fill);
             context.fill(left, top, right, top + 1, border);
-            context.fill(left, bottom - 1, right, bottom, 0x60404B59);
+            context.fill(left, bottom - 1, right, bottom, border);
             context.fill(left, top, left + 1, bottom, border);
-            context.fill(right - 1, top, right, bottom, 0x60404B59);
+            context.fill(right - 1, top, right, bottom, border);
             int color = isHovered() ? 0xFFFFF3D5 : 0xFFE8E8E4;
             context.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, getMessage(),
                 left + width / 2, top + (height - 8) / 2, color);
