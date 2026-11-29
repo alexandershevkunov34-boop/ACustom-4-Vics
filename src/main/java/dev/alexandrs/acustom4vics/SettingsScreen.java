@@ -13,10 +13,10 @@ import java.util.function.Consumer;
 
 public final class SettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 210;
-    private static final int PANEL_HEIGHT = 154;
+    private static final int PANEL_HEIGHT = 164;
     private static final int PADDING = 8;
-    private static final int ACCENT = 0xFFC5AA68;
-    private static final int ACCENT_LIGHT = 0xFFD8C58F;
+    private static final int ACCENT = 0xFFE0B94F;
+    private static final int ACCENT_LIGHT = 0xFFF0D27A;
 
     private int panelX;
     private final int panelY = 8;
@@ -101,13 +101,13 @@ public final class SettingsScreen extends Screen {
         @Override
         protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
             int left = getX(), top = getY(), right = left + width, bottom = top + height;
-            int fill = isHovered() ? 0xD36B7D91 : 0xB94B5C70;
-            int border = isHovered() ? 0xD6D0BC88 : 0xA6B8B8AD;
+            int fill = isHovered() ? 0x987D91A5 : 0x76586B80;
+            int border = isHovered() ? 0xB5E0C878 : 0x80C9B96F;
             context.fill(left, top, right, bottom, fill);
             context.fill(left, top, right, top + 1, border);
-            context.fill(left, bottom - 1, right, bottom, 0x80404B59);
+            context.fill(left, bottom - 1, right, bottom, 0x60404B59);
             context.fill(left, top, left + 1, bottom, border);
-            context.fill(right - 1, top, right, bottom, 0x80404B59);
+            context.fill(right - 1, top, right, bottom, 0x60404B59);
             int color = isHovered() ? 0xFFFFF3D5 : 0xFFE8E8E4;
             context.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, getMessage(),
                 left + width / 2, top + (height - 8) / 2, color);
