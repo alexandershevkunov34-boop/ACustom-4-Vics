@@ -13,13 +13,21 @@ import java.util.function.Consumer;
 
 public final class SettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 210;
-    private static final int PANEL_HEIGHT = 164;
+    private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
+    private static final int TITLE_BAR_HEIGHT = 22;
     private static final int ACCENT = 0xFFE0B94F;
     private static final int ACCENT_LIGHT = 0xFFF0D27A;
 
-    private int panelX;
-    private final int panelY = 8;
+    private int panelX = -1;
+    private int panelY = 8;
+    private boolean dragging;
+    private double dragOffsetX;
+    private double dragOffsetY;
+
+    private ConfigSlider[] sliders;
+    private SoftButton resetButton;
+    private SoftButton closeButton;
 
     public SettingsScreen() {
         super(Text.literal("ACustom 4 Vic's"));
@@ -27,26 +35,93 @@ public final class SettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        panelX = Math.max(4, this.width - PANEL_WIDTH - 8);
+        if (panelX < 0) panelX = Math.max(4, this.width - PANEL_WIDTH - 8);
+        clampPanel();
+
         int sliderX = panelX + PADDING;
         int sliderWidth = PANEL_WIDTH - PADDING * 2;
-        int rowY = panelY + 31;
 
-        addDrawableChild(new ConfigSlider(sliderX, rowY + 9, sliderWidth, 10, Config.x, -3f, 3f, v -> Config.x = v));
-        addDrawableChild(new ConfigSlider(sliderX, rowY + 36, sliderWidth, 10, Config.y, -3f, 3f, v -> Config.y = v));
-        addDrawableChild(new ConfigSlider(sliderX, rowY + 63, sliderWidth, 10, Config.z, -4f, 4f, v -> Config.z = v));
-        addDrawableChild(new ConfigSlider(sliderX, rowY + 90, sliderWidth, 10, Config.scale, 0.1f, 4f, v -> Config.scale = v));
+        sliders = new ConfigSlider[] {
+            new ConfigSlider(sliderX, panelY + 35, sliderWidth, 8, Config.x, -3f, 3f, v -> Config.x = v),
+            new ConfigSlider(sliderX, panelY + 60, sliderWidth, 8, Config.y, -3f, 3f, v -> Config.y = v),
+            new ConfigSlider(sliderX, panelY + 85, sliderWidth, 8, Config.z, -4f, 4f, v -> Config.z = v),
+            new ConfigSlider(sliderX, panelY + 110, sliderWidth, 8, Config.scale, 0.1f, 4f, v -> Config.scale = v)
+        };
+        for (ConfigSlider slider : sliders) addDrawableChild(slider);
 
-        int buttonY = panelY + 136;
         int buttonWidth = (sliderWidth - 8) / 2;
-        addDrawableChild(new SoftButton(sliderX, buttonY, buttonWidth, 16, "Reset", () -> {
+        resetButton = new SoftButton(sliderX, panelY + 132, buttonWidth, 16, "Reset", () -> {
             Config.x = 0f;
             Config.y = 0f;
             Config.z = 0f;
             Config.scale = 1f;
             clearAndInit();
-        }));
-        addDrawableChild(new SoftButton(sliderX + buttonWidth + 8, buttonY, buttonWidth, 16, "Close", this::close));
+        });
+        closeButton = new SoftButton(sliderX + buttonWidth + 8, panelY + 132,
+            buttonWidth, 16, "Close", this::close);
+        addDrawableChild(resetButton);
+        addDrawableChild(closeButton);
+    }
+
+    private void clampPanel() {
+        panelX = Math.max(0, Math.min(panelX, Math.max(0, width - PANEL_WIDTH)));
+        panelY = Math.max(0, Math.min(panelY, Math.max(0, height - PANEL_HEIGHT)));
+    }
+
+    private void repositionWidgets() {
+        if (sliders == null || resetButton == null || closeButton == null) return;
+        int sliderX = panelX + PADDING;
+        int sliderWidth = PANEL_WIDTH - PADDING * 2;
+        for (int i = 0; i < sliders.length; i++) {
+            sliders[i].setPosition(sliderX, panelY + 35 + i * 25);
+        }
+        int buttonWidth = (sliderWidth - 8) / 2;
+        resetButton.setPosition(sliderX, panelY + 132);
+        closeButton.setPosition(sliderX + buttonWidth + 8, panelY + 132);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isInsidePanel(mouseX, mouseY)) {
+            int closeLeft = panelX + PANEL_WIDTH - 19;
+            if (mouseX >= closeLeft && mouseY >= panelY + 3 && mouseY <= panelY + TITLE_BAR_HEIGHT) {
+                close();
+                return true;
+            }
+            if (mouseY >= panelY && mouseY <= panelY + TITLE_BAR_HEIGHT) {
+                dragging = true;
+                dragOffsetX = mouseX - panelX;
+                dragOffsetY = mouseY - panelY;
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (dragging && button == 0) {
+            panelX = (int) Math.round(mouseX - dragOffsetX);
+            panelY = (int) Math.round(mouseY - dragOffsetY);
+            clampPanel();
+            repositionWidgets();
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && dragging) {
+            dragging = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    private boolean isInsidePanel(double mouseX, double mouseY) {
+        return mouseX >= panelX && mouseX <= panelX + PANEL_WIDTH
+            && mouseY >= panelY && mouseY <= panelY + PANEL_HEIGHT;
     }
 
     @Override
@@ -63,12 +138,16 @@ public final class SettingsScreen extends Screen {
         context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
 
-        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 7, 0xFFE9E5D8);
-        int labelY = y + 22;
+        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 5, 0xFFE9E5D8);
+        context.drawTextWithShadow(textRenderer, Text.literal("×"),
+            x + PANEL_WIDTH - 15, y + 4, 0xFFE7B4A8);
+
+        int labelY = y + 24;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
-        drawSliderLabel(context, "Y position", Config.y, x, labelY + 27);
-        drawSliderLabel(context, "Z position", Config.z, x, labelY + 54);
-        drawSliderLabel(context, "Weapon scale", Config.scale, x, labelY + 81);
+        drawSliderLabel(context, "Y position", Config.y, x, labelY + 25);
+        drawSliderLabel(context, "Z position", Config.z, x, labelY + 50);
+        drawSliderLabel(context, "Weapon scale", Config.scale, x, labelY + 75);
+
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -145,10 +224,10 @@ public final class SettingsScreen extends Screen {
             int left = getX() + 1, right = getX() + getWidth() - 1;
             int filled = (int) ((right - left) * value);
             context.fill(left, trackY, right, trackY + 2, 0xFF34353A);
-            context.fill(left, trackY, left + filled, trackY + 2, 0xFF9F8957);
+            context.fill(left, trackY, left + filled, trackY + 2, 0xFFE0B94F);
             int knobX = left + filled - 2;
             context.fill(knobX, trackY - 4, knobX + 5, trackY + 6,
-                isHovered() ? 0xFFE4D1A0 : ACCENT_LIGHT);
+                isHovered() ? 0xFFFFE08A : ACCENT_LIGHT);
             context.fill(knobX + 1, trackY - 3, knobX + 4, trackY + 5, ACCENT);
         }
 
