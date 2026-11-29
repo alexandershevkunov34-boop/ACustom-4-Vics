@@ -2,10 +2,13 @@ package dev.alexandrs.acustom4vics;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.navigation.GuiNavigation;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.MathHelper;
 
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -13,7 +16,7 @@ import java.util.function.Consumer;
 public final class SettingsScreen extends Screen {
     // Fixed Minecraft GUI-coordinate dimensions: independent of window resolution.
     private static final int PANEL_WIDTH = 210;
-    private static final int PANEL_HEIGHT = 150;
+    private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
     private static final int ACCENT = 0xFFC5AA68;
     private static final int ACCENT_LIGHT = 0xFFD8C58F;
@@ -37,18 +40,17 @@ public final class SettingsScreen extends Screen {
         addSlider(Config.z, -4.0f, 4.0f, sliderX, rowY + 63, sliderWidth, value -> Config.z = value);
         addSlider(Config.scale, 0.10f, 4.0f, sliderX, rowY + 90, sliderWidth, value -> Config.scale = value);
 
-        int buttonY = panelY + 128;
+        int buttonY = panelY + 136;
         int buttonWidth = (sliderWidth - 8) / 2;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), button -> {
+        addDrawableChild(new SoftButton(sliderX, buttonY, buttonWidth, 16, "Reset", () -> {
             Config.x = 0.0f;
             Config.y = 0.0f;
             Config.z = 0.0f;
             Config.scale = 1.0f;
             clearAndInit();
-        }).dimensions(sliderX, buttonY, buttonWidth, 16).build());
-
-        addDrawableChild(ButtonWidget.builder(Text.literal("Close"), button -> close())
-            .dimensions(sliderX + buttonWidth + 8, buttonY, buttonWidth, 16).build());
+        }));
+        addDrawableChild(new SoftButton(sliderX + buttonWidth + 8, buttonY, buttonWidth, 16,
+            "Close", this::close));
     }
 
     private void addSlider(float value, float min, float max, int x, int y, int width,
@@ -67,7 +69,6 @@ public final class SettingsScreen extends Screen {
         int y = panelY;
 
         context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xC9101118);
-        // Fine, subdued one-pixel outline.
         context.fill(x, y, x + PANEL_WIDTH, y + 1, 0xA8C5AA68);
         context.fill(x, y + PANEL_HEIGHT - 1, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
@@ -102,6 +103,45 @@ public final class SettingsScreen extends Screen {
         Config.save();
         if (client != null) {
             client.setScreen(null);
+        }
+    }
+
+    private static final class SoftButton extends ClickableWidget {
+        private final Runnable action;
+
+        private SoftButton(int x, int y, int width, int height, String label, Runnable action) {
+            super(x, y, width, height, Text.literal(label));
+            this.action = action;
+        }
+
+        @Override
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+            int left = getX();
+            int top = getY();
+            int right = left + width;
+            int bottom = top + height;
+            int fill = isHovered() ? 0xD36B7D91 : 0xB94B5C70;
+            int border = isHovered() ? 0xD6D0BC88 : 0xA6B8B8AD;
+
+            context.fill(left, top, right, bottom, fill);
+            context.fill(left, top, right, top + 1, border);
+            context.fill(left, bottom - 1, right, bottom, 0x80404B59);
+            context.fill(left, top, left + 1, bottom, border);
+            context.fill(right - 1, top, right, bottom, 0x80404B59);
+
+            int textColor = isHovered() ? 0xFFFFF3D5 : 0xFFE8E8E4;
+            context.drawCenteredTextWithShadow(textRenderer, getMessage(),
+                left + width / 2, top + (height - 8) / 2, textColor);
+        }
+
+        @Override
+        public void onClick(net.minecraft.client.gui.Click click, boolean doubled) {
+            action.run();
+        }
+
+        @Override
+        protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+            appendDefaultNarrations(builder);
         }
     }
 
