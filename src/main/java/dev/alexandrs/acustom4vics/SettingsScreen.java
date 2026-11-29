@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.SliderWidget;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
 
 import java.util.Locale;
@@ -64,10 +65,7 @@ public final class SettingsScreen extends Screen {
 
         // Compact HUD-style panel: the world remains visible behind it.
         context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xD9101118);
-        context.fill(x, y, x + PANEL_WIDTH, y + 1, 0xFF777F9A);
-        context.fill(x, y + PANEL_HEIGHT - 1, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFF343846);
-        context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xFF777F9A);
-        context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFF343846);
+        // Bright yellow frame around the compact settings panel.\n        context.fill(x, y, x + PANEL_WIDTH, y + 2, 0xFFFFC928);\n        context.fill(x, y + PANEL_HEIGHT - 2, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFFFC928);\n        context.fill(x, y, x + 2, y + PANEL_HEIGHT, 0xFFFFC928);\n        context.fill(x + PANEL_WIDTH - 2, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFFFC928);
         context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 9, 0xFFFFFF);
 
         super.render(context, mouseX, mouseY, delta);
@@ -103,6 +101,26 @@ public final class SettingsScreen extends Screen {
             this.setter = setter;
             updateMessage();
             applyValue();
+        }
+
+        @Override
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+            int trackY = getY() + getHeight() / 2 - 2;
+            int trackLeft = getX() + 2;
+            int trackRight = getX() + getWidth() - 2;
+            int trackWidth = Math.max(1, trackRight - trackLeft);
+            int filledWidth = (int) (trackWidth * this.value);
+
+            // Thin dark track with a yellow progress segment and yellow handle.
+            context.fill(trackLeft, trackY, trackRight, trackY + 4, 0xFF24262C);
+            context.fill(trackLeft, trackY, trackLeft + filledWidth, trackY + 4, 0xFFFFC928);
+            int knobX = trackLeft + filledWidth - 2;
+            context.fill(knobX, trackY - 3, knobX + 4, trackY + 7, 0xFFFFE08A);
+            context.fill(knobX + 1, trackY - 2, knobX + 3, trackY + 6, 0xFFFFB900);
+
+            int textColor = isHovered() ? 0xFFFFFF55 : 0xFFFFFFFF;
+            context.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer,
+                getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - 8) / 2, textColor);
         }
 
         private float actualValue() {
