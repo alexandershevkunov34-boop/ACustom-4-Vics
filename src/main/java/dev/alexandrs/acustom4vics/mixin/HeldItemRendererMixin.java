@@ -23,9 +23,7 @@ public abstract class HeldItemRendererMixin {
         if (GunCompat.isPointBlankGun(item)) {
             matrices.push();
             matrices.translate(Config.x, Config.y, Config.z);
-
-            float itemScale = Config.scale * Config.weaponFovScale();
-            matrices.scale(itemScale, itemScale, itemScale);
+            matrices.scale(Config.scale, Config.scale, Config.scale);
         }
     }
 
