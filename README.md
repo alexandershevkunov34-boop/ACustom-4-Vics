@@ -1,9 +1,26 @@
 # ACustom 4 Vic's
 
-## 1.0.1 crash fix
+Client-side Fabric add-on for Vic's Point Blank on Minecraft 1.21.1.
 
-The supplied crash log showed `ClassCastException: Float cannot be cast to Double` in `CallbackInfoReturnable.getReturnValueD()` during `GameRenderer#getFov`.
+## Version 1.0.7
 
-`GameRendererMixin` declared `CallbackInfoReturnable<Float>` even though the target method returns `double`. The 1.0.1 binary patch changes the callback generic type to `Double`, converts the configured float FOV to double, and boxes it with `Double.valueOf`.
+- Fixes slider synchronization: values update the configuration while dragging.
+- Saves settings when using **Save & close** or closing the screen with Escape.
+- Weapon FOV is applied only to the held item's first-person render matrix.
+- The world camera FOV is no longer modified.
+- Keeps X/Y/Z position and weapon scale controls.
+- Press **O** to open the settings screen.
 
-The patched JAR is available in the ChatGPT conversation attachment. It passed ZIP integrity and bytecode inspection; it has not yet been tested in a live Minecraft session.
+### Weapon FOV behavior
+
+90 is the neutral value. Lower values enlarge the held item; higher values shrink it. This is a local item-render transform and does not change the camera FOV.
+
+## Build
+
+Requires Java 21 and Gradle 8.10.2 or compatible.
+
+```bash
+gradle build
+```
+
+The build produces the mod JAR and a sources JAR in `build/libs/`.
