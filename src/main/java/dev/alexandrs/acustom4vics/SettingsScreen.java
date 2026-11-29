@@ -15,7 +15,7 @@ public final class SettingsScreen extends Screen {
     private static final int PANEL_WIDTH = 210;
     private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
-    private static final int TITLE_BAR_HEIGHT = 22;
+    private static final int TITLE_BAR_HEIGHT = 18;
     private static final int ACCENT = 0xFFE0B94F;
     private static final int ACCENT_LIGHT = 0xFFF0D27A;
 
@@ -83,8 +83,8 @@ public final class SettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isInsidePanel(mouseX, mouseY)) {
-            int closeLeft = panelX + PANEL_WIDTH - 21;
-            int closeTop = panelY + 3;
+            int closeLeft = panelX + PANEL_WIDTH - 19;
+            int closeTop = panelY + 1;
             if (mouseX >= closeLeft && mouseX < closeLeft + 16
                 && mouseY >= closeTop && mouseY < closeTop + 16) {
                 close();
@@ -145,15 +145,21 @@ public final class SettingsScreen extends Screen {
         context.fill(x + 1, y + TITLE_BAR_HEIGHT, x + PANEL_WIDTH - 1, y + TITLE_BAR_HEIGHT + 1, 0xA8C5AA68);
 
         // Dedicated close button: a subtle square that turns red on hover.
-        int closeX = x + PANEL_WIDTH - 21;
-        int closeY = y + 3;
+        int closeX = x + PANEL_WIDTH - 19;
+        int closeY = y + 1;
         boolean closeHovered = mouseX >= closeX && mouseX < closeX + 16
             && mouseY >= closeY && mouseY < closeY + 16;
-        if (closeHovered) {
-            context.fill(closeX, closeY, closeX + 16, closeY + 16, 0xA8C94E4E);
-            context.fill(closeX, closeY, closeX + 16, closeY + 1, 0xD9E47777);
-            context.fill(closeX, closeY + 15, closeX + 16, closeY + 16, 0x80A83C3C);
-        }
+        // A distinct, always-visible close-button compartment in the title bar.
+        context.fill(closeX - 1, closeY, closeX + 16, closeY + 16,
+            closeHovered ? 0xA8C94E4E : 0x503E4654);
+        context.fill(closeX - 1, closeY, closeX + 16, closeY + 1,
+            closeHovered ? 0xD9E47777 : 0x806D7785);
+        context.fill(closeX - 1, closeY + 15, closeX + 16, closeY + 16,
+            closeHovered ? 0x80A83C3C : 0x60434B58);
+        context.fill(closeX - 1, closeY, closeX, closeY + 16,
+            closeHovered ? 0xD9E47777 : 0x806D7785);
+        context.fill(closeX + 15, closeY, closeX + 16, closeY + 16,
+            closeHovered ? 0x80A83C3C : 0x60434B58);
         int closeColor = closeHovered ? 0xFFFFEDED : 0xFFE7B4A8;
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
             closeX + 8, closeY + 3, closeColor);
