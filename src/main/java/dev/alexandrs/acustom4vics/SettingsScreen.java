@@ -16,6 +16,7 @@ public final class SettingsScreen extends Screen {
     private static final int PANEL_HEIGHT = 154;
     private static final int PADDING = 8;
     private static final int TITLE_BAR_HEIGHT = 18;
+    private static final int CLOSE_AREA_SIZE = 18;
     private static final int ACCENT = 0xFFE0B94F;
     private static final int ACCENT_LIGHT = 0xFFF0D27A;
 
@@ -83,10 +84,10 @@ public final class SettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isInsidePanel(mouseX, mouseY)) {
-            int closeLeft = panelX + PANEL_WIDTH - 19;
-            int closeTop = panelY + 1;
-            if (mouseX >= closeLeft && mouseX < closeLeft + 16
-                && mouseY >= closeTop && mouseY < closeTop + 16) {
+            int closeLeft = panelX + PANEL_WIDTH - CLOSE_AREA_SIZE;
+            int closeTop = panelY;
+            if (mouseX >= closeLeft && mouseX < panelX + PANEL_WIDTH
+                && mouseY >= closeTop && mouseY < panelY + TITLE_BAR_HEIGHT) {
                 close();
                 return true;
             }
@@ -140,29 +141,29 @@ public final class SettingsScreen extends Screen {
         context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
 
-        // Window title bar and separator.
-        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 5, 0xFFE9E5D8);
-        context.fill(x + 1, y + TITLE_BAR_HEIGHT, x + PANEL_WIDTH - 1, y + TITLE_BAR_HEIGHT + 1, 0xA8C5AA68);
+        // Compact title bar. The close area is separated only by divider lines,
+        // forming a clean square that matches the header height.
+        int closeAreaX = x + PANEL_WIDTH - CLOSE_AREA_SIZE;
+        boolean closeHovered = mouseX >= closeAreaX && mouseX < x + PANEL_WIDTH
+            && mouseY >= y && mouseY < y + TITLE_BAR_HEIGHT;
 
-        // Dedicated close button: a subtle square that turns red on hover.
-        int closeX = x + PANEL_WIDTH - 19;
-        int closeY = y + 1;
-        boolean closeHovered = mouseX >= closeX && mouseX < closeX + 16
-            && mouseY >= closeY && mouseY < closeY + 16;
-        // A distinct, always-visible close-button compartment in the title bar.
-        context.fill(closeX - 1, closeY, closeX + 16, closeY + 16,
-            closeHovered ? 0xA8C94E4E : 0x503E4654);
-        context.fill(closeX - 1, closeY, closeX + 16, closeY + 1,
-            closeHovered ? 0xD9E47777 : 0x806D7785);
-        context.fill(closeX - 1, closeY + 15, closeX + 16, closeY + 16,
-            closeHovered ? 0x80A83C3C : 0x60434B58);
-        context.fill(closeX - 1, closeY, closeX, closeY + 16,
-            closeHovered ? 0xD9E47777 : 0x806D7785);
-        context.fill(closeX + 15, closeY, closeX + 16, closeY + 16,
-            closeHovered ? 0x80A83C3C : 0x60434B58);
+        context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 5, 0xFFE9E5D8);
+
+        // One horizontal divider under the title bar and one vertical divider
+        // defining the close-button square. No separate boxed button border.
+        context.fill(x + 1, y + TITLE_BAR_HEIGHT, x + PANEL_WIDTH - 1,
+            y + TITLE_BAR_HEIGHT + 1, 0xA8C5AA68);
+        context.fill(closeAreaX, y + 1, closeAreaX + 1,
+            y + TITLE_BAR_HEIGHT, 0xA8C5AA68);
+
+        // Only the hover state adds a subtle translucent red tint to the square.
+        if (closeHovered) {
+            context.fill(closeAreaX + 1, y + 1, x + PANEL_WIDTH - 1,
+                y + TITLE_BAR_HEIGHT, 0x70C94E4E);
+        }
         int closeColor = closeHovered ? 0xFFFFEDED : 0xFFE7B4A8;
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
-            closeX + 8, closeY + 3, closeColor);
+            closeAreaX + CLOSE_AREA_SIZE / 2, y + 5, closeColor);
 
         int labelY = y + 24;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
