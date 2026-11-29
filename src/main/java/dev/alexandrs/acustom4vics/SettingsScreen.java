@@ -83,8 +83,10 @@ public final class SettingsScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && isInsidePanel(mouseX, mouseY)) {
-            int closeLeft = panelX + PANEL_WIDTH - 19;
-            if (mouseX >= closeLeft && mouseY >= panelY + 3 && mouseY <= panelY + TITLE_BAR_HEIGHT) {
+            int closeLeft = panelX + PANEL_WIDTH - 21;
+            int closeTop = panelY + 3;
+            if (mouseX >= closeLeft && mouseX < closeLeft + 16
+                && mouseY >= closeTop && mouseY < closeTop + 16) {
                 close();
                 return true;
             }
@@ -138,9 +140,23 @@ public final class SettingsScreen extends Screen {
         context.fill(x, y, x + 1, y + PANEL_HEIGHT, 0xA8C5AA68);
         context.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xA8C5AA68);
 
+        // Window title bar and separator.
         context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 5, 0xFFE9E5D8);
-        context.drawTextWithShadow(textRenderer, Text.literal("×"),
-            x + PANEL_WIDTH - 15, y + 4, 0xFFE7B4A8);
+        context.fill(x + 1, y + TITLE_BAR_HEIGHT, x + PANEL_WIDTH - 1, y + TITLE_BAR_HEIGHT + 1, 0xA8C5AA68);
+
+        // Dedicated close button: a subtle square that turns red on hover.
+        int closeX = x + PANEL_WIDTH - 21;
+        int closeY = y + 3;
+        boolean closeHovered = mouseX >= closeX && mouseX < closeX + 16
+            && mouseY >= closeY && mouseY < closeY + 16;
+        if (closeHovered) {
+            context.fill(closeX, closeY, closeX + 16, closeY + 16, 0xA8C94E4E);
+            context.fill(closeX, closeY, closeX + 16, closeY + 1, 0xD9E47777);
+            context.fill(closeX, closeY + 15, closeX + 16, closeY + 16, 0x80A83C3C);
+        }
+        int closeColor = closeHovered ? 0xFFFFEDED : 0xFFE7B4A8;
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
+            closeX + 8, closeY + 3, closeColor);
 
         int labelY = y + 24;
         drawSliderLabel(context, "X position", Config.x, x, labelY);
