@@ -65,7 +65,11 @@ public final class SettingsScreen extends Screen {
 
         // Compact HUD-style panel: the world remains visible behind it.
         context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xD9101118);
-        // Bright yellow frame around the compact settings panel.\n        context.fill(x, y, x + PANEL_WIDTH, y + 2, 0xFFFFC928);\n        context.fill(x, y + PANEL_HEIGHT - 2, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFFFC928);\n        context.fill(x, y, x + 2, y + PANEL_HEIGHT, 0xFFFFC928);\n        context.fill(x + PANEL_WIDTH - 2, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFFFC928);
+        // Bright yellow frame around the compact settings panel.
+        context.fill(x, y, x + PANEL_WIDTH, y + 2, 0xFFFFC928);
+        context.fill(x, y + PANEL_HEIGHT - 2, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFFFC928);
+        context.fill(x, y, x + 2, y + PANEL_HEIGHT, 0xFFFFC928);
+        context.fill(x + PANEL_WIDTH - 2, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xFFFFC928);
         context.drawTextWithShadow(textRenderer, title, x + PADDING, y + 9, 0xFFFFFF);
 
         super.render(context, mouseX, mouseY, delta);
