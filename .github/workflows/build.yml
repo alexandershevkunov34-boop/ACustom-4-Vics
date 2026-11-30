@@ -21,6 +21,20 @@ jobs:
           URL=$(jq -r '[.[] | .files[] | select(.filename | test("2\\.2\\.0")) | select(.filename | test("sources|dev") | not)][0].url' versions.json)
           echo "Point Blank jar: $URL"
           curl -sL "$URL" -o libs/pointblank-fabric-2.2.0.jar
+          # compile-only copy: drop the access widener (namespace 'official') that Loom cannot remap
+          python3 - <<'PY'
+          import zipfile, json, shutil
+          src = 'libs/pointblank-fabric-2.2.0.jar'; dst = 'libs/pointblank-compile.jar'
+          with zipfile.ZipFile(src) as zi, zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zo:
+              for it in zi.infolist():
+                  data = zi.read(it.filename)
+                  if it.filename.endswith('.accesswidener'):
+                      continue
+                  if it.filename == 'fabric.mod.json':
+                      j = json.loads(data); j.pop('accessWidener', None); data = json.dumps(j).encode()
+                  zo.writestr(it, data)
+          import os; os.remove(src)
+          PY
           ls -l libs
       - name: Set up Java 21
         uses: actions/setup-java@v4
