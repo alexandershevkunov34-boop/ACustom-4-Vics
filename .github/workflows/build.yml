@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -53,3 +53,13 @@ jobs:
           name: ACustom4Vics
           path: build/libs/*.jar
           if-no-files-found: error
+      - name: Publish jar to a pre-release (feature branches)
+        if: startsWith(github.ref, 'refs/heads/feature/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-$(echo '${{ github.ref_name }}' | tr '/' '-')"
+          JAR=$(ls build/libs/ACustom4Vics-*.jar | grep -v sources | head -1)
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "$JAR" --prerelease --target "${{ github.sha }}" \
+            --title "Build ${{ github.ref_name }}" --notes "Automatic build of ${{ github.sha }}"
