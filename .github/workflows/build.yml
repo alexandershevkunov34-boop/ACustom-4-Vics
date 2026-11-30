@@ -2,7 +2,7 @@ name: Build Fabric mod
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, 'feature/**' ]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +14,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download Vic's Point Blank 2.2.0 (Modrinth) for compilation
+        run: |
+          mkdir -p libs
+          curl -s 'https://api.modrinth.com/v2/project/vics-point-blank/version?loaders=%5B%22fabric%22%5D' -o versions.json
+          URL=$(jq -r '[.[] | .files[] | select(.filename | test("2\\.2\\.0")) | select(.filename | test("sources|dev") | not)][0].url' versions.json)
+          echo "Point Blank jar: $URL"
+          curl -sL "$URL" -o libs/pointblank-fabric-2.2.0.jar
+          ls -l libs
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:

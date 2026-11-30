@@ -12,6 +12,7 @@ public final class ACustom4VicsClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Config.load();
+        dev.alexandrs.acustom4vics.smoke.GunSmoke.init();
         OPEN_SETTINGS = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.acustom4vics.settings", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O,
             "category.acustom4vics"
