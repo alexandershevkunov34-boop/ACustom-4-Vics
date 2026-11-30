@@ -18,7 +18,7 @@ jobs:
         run: |
           mkdir -p libs
           curl -s 'https://api.modrinth.com/v2/project/vics-point-blank/version?loaders=%5B%22fabric%22%5D' -o versions.json
-          URL=$(jq -r '[.[] | .files[] | select(.filename | test("2\\.2\\.0")) | select(.filename | test("sources|dev") | not)][0].url' versions.json)
+          URL=$(jq -r '[.[] | .files[] | select(.filename | test("1\\.21-2\\.2\\.0")) | select(.filename | test("sources|dev") | not)][0].url' versions.json)
           echo "Point Blank jar: $URL"
           curl -sL "$URL" -o libs/pointblank-fabric-2.2.0.jar
           # compile-only copy: drop the access widener (namespace 'official') that Loom cannot remap
