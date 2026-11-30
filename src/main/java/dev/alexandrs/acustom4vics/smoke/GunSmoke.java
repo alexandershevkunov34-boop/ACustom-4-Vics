@@ -33,6 +33,9 @@ public final class GunSmoke {
     /** Guns that are currently "hot" and still leaking smoke. */
     private static final Map<UUID, Hot> HOT = new HashMap<>();
     private static ClientWorld lastWorld;
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("acustom4vics-smoke");
+    private static boolean debug;
+    private static int attached;
     /** Breech smoke that is due later (bolt-action / pump cycling). */
     private static final java.util.List<Delayed> PENDING = new java.util.ArrayList<>();
 
@@ -76,6 +79,12 @@ public final class GunSmoke {
                     ctx.getSource().sendFeedback(Text.literal("[gunsmoke] reloaded: " + SmokePoints.size() + " weapons"));
                     return Command.SINGLE_SUCCESS;
                 }))
+                .then(ClientCommandManager.literal("debug").executes(ctx -> {
+                    debug = !debug;
+                    ctx.getSource().sendFeedback(Text.literal("[gunsmoke] debug " + (debug ? "ON" : "OFF")
+                        + " | listeners attached: " + attached + " | points: " + SmokePoints.size()));
+                    return Command.SINGLE_SUCCESS;
+                }))
                 .then(ClientCommandManager.literal("test").executes(ctx -> {
                     MinecraftClient mc = MinecraftClient.getInstance();
                     if (mc.player == null) return 0;
@@ -92,7 +101,10 @@ public final class GunSmoke {
 
     /** Called by GunClientStateMixin. */
     public static void attach(Object state) {
-        if (PB) PbBridge.attach(state);
+        if (PB) {
+            PbBridge.attach(state);
+            if (++attached <= 3) LOG.info("[gunsmoke] shot listener attached to a Point Blank gun state (#{})", attached);
+        }
     }
 
     // ---------------------------------------------------------------- shots
@@ -122,6 +134,13 @@ public final class GunSmoke {
         h.heat = Math.min(1.0f, h.heat + 0.12f);
 
         Frame f = resolve(entity, state, pt, fp);
+        if (debug || attached == 0) {
+            String msg = "[gunsmoke] shot gun=" + gun + " fp=" + fp + " points=" + (pt != null)
+                + " muzzle=" + String.format("%.2f,%.2f,%.2f", f.muzzle.x, f.muzzle.y, f.muzzle.z)
+                + " breech=" + f.hasBreech + " alive=" + SmokeParticle.ALIVE.get();
+            LOG.info(msg);
+            if (debug) mc.inGameHud.getChatHud().addMessage(Text.literal(msg));
+        }
         float mp = pt == null ? 1f : pt.muzzlePower;
         float bp = pt == null ? 1f : pt.breechPower;
         emitMuzzle(f, mp * SmokeConfig.muzzleScale * SmokeConfig.intensity * burst);

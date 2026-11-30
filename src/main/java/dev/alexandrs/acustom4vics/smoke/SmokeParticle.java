@@ -47,11 +47,12 @@ public final class SmokeParticle extends Particle {
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     RenderSystem.depthMask(false);
-                    RenderSystem.setShader(GameRenderer::getParticleProgram);
+                    // NOT the particle shader: it discards every pixel with alpha < 0.1, which kills soft smoke.
+                    RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
                     AbstractTexture texture = textureManager.getTexture(id);
                     texture.setFilter(true, false); // bilinear: smooth, never blocky
                     RenderSystem.setShaderTexture(0, id);
-                    return tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
+                    return tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
                 }
 
                 @Override
@@ -194,11 +195,16 @@ public final class SmokeParticle extends Particle {
         };
         for (Vector3f v : c) v.rotate(q).mul(size).add(px, py, pz);
 
-        int light = this.getBrightness(tickDelta);
-        consumer.vertex(c[0].x(), c[0].y(), c[0].z()).texture(1f, 1f).color(r, g, b, a).light(light);
-        consumer.vertex(c[1].x(), c[1].y(), c[1].z()).texture(1f, 0f).color(r, g, b, a).light(light);
-        consumer.vertex(c[2].x(), c[2].y(), c[2].z()).texture(0f, 0f).color(r, g, b, a).light(light);
-        consumer.vertex(c[3].x(), c[3].y(), c[3].z()).texture(0f, 1f).color(r, g, b, a).light(light);
+        // The position-tex-color shader has no lightmap: shade by world light ourselves.
+        int lm = this.getBrightness(tickDelta);
+        float block = LightmapTextureManager.getBlockLightCoordinates(lm) / 15f;
+        float sky = LightmapTextureManager.getSkyLightCoordinates(lm) / 15f * this.world.getSkyBrightness(tickDelta);
+        float lit = 0.30f + 0.70f * Math.max(block, sky);
+        r *= lit; g *= lit; b *= lit;
+        consumer.vertex(c[0].x(), c[0].y(), c[0].z()).texture(1f, 1f).color(r, g, b, a);
+        consumer.vertex(c[1].x(), c[1].y(), c[1].z()).texture(1f, 0f).color(r, g, b, a);
+        consumer.vertex(c[2].x(), c[2].y(), c[2].z()).texture(0f, 0f).color(r, g, b, a);
+        consumer.vertex(c[3].x(), c[3].y(), c[3].z()).texture(0f, 1f).color(r, g, b, a);
     }
 
     @Override
